@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anxt AI - Christmas Edition</title>
+
+  <!-- FontAwesome & Tailwind -->
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Chart.js for Data Visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Styles -->
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0a1e29 0%, #0a2b3d 50%, #0d0d2b 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Snowfall animation */
+    .snow {
+      position: absolute;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      background: white;
+      border-radius: 50%;
+      filter: blur(1px);
+      z-index: 1;
+    }
+
+    /* Custom Christmas Container */
+    .christmas-container {
+      background: rgba(10, 30, 50, 0.85);
+      border: 2px solid #0af;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 
+        0 0 20px rgba(10, 175, 255, 0.4),
+        inset 0 0 15px rgba(10, 175, 255, 0.2),
+        0 10px 30px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+      margin-bottom: 25px;
+      position: relative;
+      z-index: 2;
+      backdrop-filter: blur(10px);
+    }
+
+    .christmas-container::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      right: -5px;
+      bottom: -5px;
+      background: linear-gradient(45deg, #0af, #0ff, #a0f, #f0a);
+      border-radius: 20px;
+      z-index: -1;
+      opacity: 0.3;
+      filter: blur(5px);
+    }
+
+    .christmas-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 
+        0 0 30px rgba(10, 175, 255, 0.6),
+        inset 0 0 20px rgba(10, 175, 255, 0.3),
+        0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Header Styling */
+    .header-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #0af, #0ff, #a0f);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 15px rgba(10, 175, 255, 0.7);
+      margin-bottom: 5px;
+    }
+
+    /* Neon Text */
+    .neon-text {
+      text-shadow: 0 0 8px rgba(10, 175, 255, 0.8), 0 0 16px rgba(10, 175, 255, 0.5);
+    }
+
+    /* Custom Animations */
+    @keyframes glow {
+      0% { box-shadow: 0 0 15px rgba(10, 175, 255, 0.4); }
+      50% { box-shadow: 0 0 25px rgba(10, 175, 255, 0.7); }
+      100% { box-shadow: 0 0 15px rgba(10, 175, 255, 0.4); }
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+
+    .glow-animation {
+      animation: glow 3s infinite, twinkle 4s infinite;
+    }
+
+    .float-animation {
+      animation: float 5s infinite ease-in-out;
+    }
+
+    /* Chart Container */
+    .chart-container {
+      width: 100%;
+      max-width: 400px;
+      margin: 20px auto;
+      height: 200px;
+    }
+
+    /* Christmas Icons */
+    .christmas-icon {
+      color: #ff3366;
+      text-shadow: 0 0 10px rgba(255, 51, 102, 0.7);
+    }
+
+    .ice-icon {
+      color: #0af;
+      text-shadow: 0 0 10px rgba(10, 175, 255, 0.7);
+    }
+
+    /* Prediction Status */
+    .big {
+      color: #0ff;
+      font-weight: 700;
+    }
+
+    .small {
+      color: #ff6b9d;
+      font-weight: 700;
+    }
+
+    .pending {
+      color: #aaa;
+    }
+
+    /* Decorative Elements */
+    .snowflake {
+      position: absolute;
+      color: white;
+      font-size: 1.5rem;
+      opacity: 0.8;
+      z-index: 1;
+    }
+
+    /* History Items */
+    .history-item {
+      padding: 10px;
+      margin: 8px 0;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      border-left: 3px solid #0af;
+      transition: all 0.3s ease;
+    }
+
+    .history-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(5px);
+    }
+
+    /* Christmas Tree Decoration */
+    .tree-container {
+      position: absolute;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1;
+      opacity: 0.4;
+    }
+
+    .tree {
+      color: #0a5;
+      font-size: 4rem;
+      text-shadow: 0 0 10px rgba(0, 255, 128, 0.5);
+    }
+
+    /* Snowy Ground Effect */
+    .snow-ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(5px);
+      z-index: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .header-title {
+        font-size: 2rem;
+      }
+      
+      .christmas-container {
+        max-width: 95%;
+        padding: 20px 15px;
+      }
+      
+      .tree-container {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Snowfall -->
+  <div id="snowfall"></div>
+  
+  <!-- Snowy Ground -->
+  <div class="snow-ground"></div>
+
+  <!-- Christmas Tree -->
+  <div class="tree-container">
+    <div class="tree float-animation">
+      <i class="fas fa-tree"></i>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="w-full text-center py-8">
+    <h1 class="header-title float-animation">
+      <i class="fas fa-snowflake ice-icon"></i> Anxt <span class="text-red-300">AI</span> Ultimate <i class="fas fa-candy-cane christmas-icon"></i>
+    </h1>
+    <p class="text-gray-300 mt-2">Christmas Edition • AI-Powered Predictions</p>
+  </header>
+
+  <!-- Period & Timer -->
+  <div class="christmas-container glow-animation">
+    <h2 class="text-xl font-semibold neon-text">
+      <i class="fas fa-clock ice-icon"></i> Current Period:
+    </h2>
+    <p id="period" class="neon-text text-2xl font-bold mt-2">Loading...</p>
+    <div class="mt-4 p-4 bg-gradient-to-r from-blue-900/30 to-cyan-900/30 rounded-lg">
+      <p class="text-lg">
+        <i class="fas fa-hourglass-half ice-icon"></i>
+        <span id="timer" class="text-3xl font-bold">00:00</span>
+      </p>
+      <p class="text-gray-300 text-sm mt-2">Next prediction in:</p>
+    </div>
+  </div>
+
+  <!-- Current Prediction -->
+  <div class="christmas-container glow-animation">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold neon-text">
+        <i class="fas fa-magic ice-icon"></i> AI Prediction:
+      </h2>
+      <div class="bg-gradient-to-r from-blue-900 to-cyan-900 px-3 py-1 rounded-full text-sm">
+        <i class="fas fa-snowflake mr-1"></i> Christmas Edition
+      </div>
+    </div>
+    
+    <div class="p-6 bg-gradient-to-br from-blue-900/40 to-purple-900/40 rounded-xl mb-4">
+      <p id="prediction" class="pending text-4xl font-bold mb-2 neon-text">Analyzing...</p>
+      <p id="chance" class="text-gray-300">Confidence: --%</p>
+    </div>
+    
+    <div class="flex justify-center space-x-4 text-2xl">
+      <div class="p-3 rounded-full bg-blue-900/30">
+        <i class="fas fa-fire christmas-icon"></i>
+      </div>
+      <div class="p-3 rounded-full bg-cyan-900/30">
+        <i class="fas fa-brain ice-icon"></i>
+      </div>
+      <div class="p-3 rounded-full bg-purple-900/30">
+        <i class="fas fa-chart-line christmas-icon"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Insights -->
+  <div class="christmas-container glow-animation">
+    <h2 class="text-xl font-semibold neon-text mb-4">
+      <i class="fas fa-lightbulb ice-icon"></i> AI Insights:
+    </h2>
+    <div class="p-4 bg-gradient-to-r from-blue-900/20 to-cyan-900/20 rounded-xl border border-cyan-700/30">
+      <p id="insights" class="text-gray-200">Generating AI insights for Christmas predictions...</p>
+    </div>
+    <div class="mt-4 flex items-center justify-center text-sm text-gray-400">
+      <i class="fas fa-info-circle mr-2"></i>
+      <span>Powered by Anxt AI Neural Network</span>
+    </div>
+  </div>
+
+  <!-- Prediction History -->
+  <div class="christmas-container glow-animation">
+    <h2 class="text-xl font-semibold neon-text mb-4">
+      <i class="fas fa-history ice-icon"></i> Prediction History:
+    </h2>
+    <div class="max-h-60 overflow-y-auto pr-2">
+      <ul id="historyList" class="space-y-3"></ul>
+    </div>
+    <div class="mt-4 pt-4 border-t border-cyan-800/30">
+      <p class="text-sm text-gray-400">
+        <i class="fas fa-chart-bar mr-1"></i>
+        <span id="accuracyRate">Accuracy: Calculating...</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Data Visualization -->
+  <div class="christmas-container glow-animation">
+    <h2 class="text-xl font-semibold neon-text mb-4">
+      <i class="fas fa-chart-line ice-icon"></i> Performance Trends:
+    </h2>
+    <div class="chart-container">
+      <canvas id="performanceChart"></canvas>
+    </div>
+    <div class="mt-4 flex justify-between text-sm text-gray-400">
+      <span><i class="fas fa-arrow-up text-green-400 mr-1"></i> Recent Accuracy</span>
+      <span><i class="fas fa-star text-yellow-400 mr-1"></i> Christmas Boost</span>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="w-full text-center py-8 mt-6 text-gray-400">
+    <p class="text-sm">
+      <i class="fas fa-copyright mr-1"></i> 2023 Anxt AI Ultimate • Christmas Edition
+    </p>
+    <p class="text-xs mt-2">AI predictions for entertainment purposes only</p>
+    <div class="mt-4 flex justify-center space-x-4 text-xl">
+      <i class="fas fa-snowflake ice-icon"></i>
+      <i class="fas fa-candy-cane christmas-icon"></i>
+      <i class="fas fa-gift text-red-400"></i>
+      <i class="fas fa-star text-yellow-400"></i>
+      <i class="fas fa-tree text-green-400"></i>
+    </div>
+  </footer>
+
+  <script>
+    const predictionSequence = ["Big", "Small"];
+    let lastPeriod = null;
+    let historyData = [];
+    let chart;
+    let accuracyCount = 0;
+    let totalPredictions = 0;
+
+    // Create snowfall
+    function createSnowfall() {
+      const snowfall = document.getElementById('snowfall');
+      const snowflakes = 80;
+      
+      for (let i = 0; i < snowflakes; i++) {
+        const snow = document.createElement('div');
+        snow.className = 'snow';
+        snow.style.left = `${Math.random() * 100}vw`;
+        snow.style.animationDuration = `${Math.random() * 5 + 5}s`;
+        snow.style.animationDelay = `${Math.random() * 5}s`;
+        snow.style.opacity = `${Math.random() * 0.7 + 0.3}`;
+        snow.style.width = `${Math.random() * 10 + 5}px`;
+        snow.style.height = snow.style.width;
+        snowfall.appendChild(snow);
+      }
+      
+      // Add some floating snowflakes
+      for (let i = 0; i < 15; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.innerHTML = '<i class="fas fa-snowflake"></i>';
+        flake.style.left = `${Math.random() * 100}vw`;
+        flake.style.top = `${Math.random() * 100}vh`;
+        flake.style.animation = `float ${Math.random() * 10 + 10}s infinite ease-in-out, twinkle ${Math.random() * 3 + 2}s infinite`;
+        flake.style.animationDelay = `${Math.random() * 5}s`;
+        document.body.appendChild(flake);
+      }
+    }
+
+    // Initialize Chart
+    function initChart() {
+      const ctx = document.getElementById("performanceChart").getContext("2d");
+      const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+      gradient.addColorStop(0, 'rgba(10, 175, 255, 0.8)');
+      gradient.addColorStop(1, 'rgba(100, 50, 255, 0.2)');
+      
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: [],
+          datasets: [{
+            label: "Prediction Accuracy",
+            data: [],
+            borderColor: "#0af",
+            backgroundColor: gradient,
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: "#0ff",
+            pointBorderColor: "#fff",
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { 
+                color: "rgba(255, 255, 255, 0.1)",
+                borderDash: [5, 5]
+              },
+              ticks: { 
+                color: "#ffffff",
+                callback: function(value) {
+                  return value + '%';
+                }
+              }
+            },
+            x: {
+              grid: { 
+                color: "rgba(255, 255, 255, 0.1)",
+                borderDash: [5, 5]
+              },
+              ticks: { color: "#ffffff" }
+            }
+          },
+          plugins: {
+            legend: { 
+              labels: { 
+                color: "#ffffff",
+                font: {
+                  size: 14,
+                  family: "'Poppins', sans-serif"
+                }
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(10, 30, 50, 0.9)',
+              titleColor: '#0ff',
+              bodyColor: '#fff',
+              borderColor: '#0af',
+              borderWidth: 1
+            }
+          }
+        }
+      });
+    }
+
+    // Period & Timer
+    function updatePeriodAndTimer() {
+      const now = new Date();
+      const seconds = now.getUTCSeconds();
+      const remainingSeconds = 60 - seconds;
+      const totalMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+
+      // Generate Period Number with Christmas twist
+      const periodNumber = `${now.getUTCFullYear()}${(now.getUTCMonth() + 1).toString().padStart(2, '0')}${now.getUTCDate().toString().padStart(2, '0')}XMAS${(10001 + totalMinutes)}`;
+      document.getElementById("period").textContent = periodNumber;
+      document.getElementById("timer").textContent = `00:${remainingSeconds.toString().padStart(2, '0')}`;
+
+      // When period changes, generate a new prediction
+      if (lastPeriod !== periodNumber) {
+        lastPeriod = periodNumber;
+        document.getElementById("prediction").textContent = "Analyzing...";
+        document.getElementById("prediction").className = "pending text-4xl font-bold mb-2 neon-text";
+        document.getElementById("chance").textContent = "Confidence: --%";
+        document.getElementById("insights").textContent = "Analyzing Christmas patterns for next prediction...";
+
+        setTimeout(() => {
+          generatePrediction(periodNumber);
+        }, 3000); // Show pending for 3 seconds before updating
+      }
+    }
+
+    // Generate Prediction
+    function generatePrediction(periodNumber) {
+      const prediction = predictionSequence[Math.floor(Math.random() * predictionSequence.length)];
+      const randomChance = Math.floor(Math.random() * (95 - 70 + 1)) + 70;
+
+      document.getElementById("prediction").textContent = prediction;
+      document.getElementById("prediction").className = `${prediction === "Big" ? "big" : "small"} text-4xl font-bold mb-2 neon-text`;
+      document.getElementById("chance").textContent = `Confidence: ${randomChance}%`;
+
+      // Generate AI Insights with Christmas theme
+      const insights = [
+        `Based on Christmas patterns, the AI predicts a ${prediction} outcome with ${randomChance}% confidence.`,
+        `The neural network detects strong ${prediction} signals in the Christmas data stream.`,
+        `Holiday analysis suggests ${prediction} is the most probable outcome (${randomChance}% certainty).`,
+        `Christmas algorithm indicates ${prediction} trend with ${randomChance}% confidence.`
+      ];
+      const randomInsight = insights[Math.floor(Math.random() * insights.length)];
+      document.getElementById("insights").textContent = randomInsight;
+
+      updateHistory(periodNumber, prediction, randomChance);
+      updateChart(randomChance);
+      updateAccuracy(prediction);
+    }
+
+    // Update History
+    function updateHistory(periodNumber, prediction, chance) {
+      const historyList = document.getElementById("historyList");
+      const historyEntry = document.createElement("li");
+      
+      // Randomly select an icon for variety
+      const icons = ['snowflake', 'tree', 'star', 'candy-cane', 'gift', 'bell'];
+      const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+      
+      historyEntry.className = "history-item";
+      historyEntry.innerHTML = `
+        <div class="flex items-center">
+          <div class="mr-3 text-xl">
+            <i class="fas fa-${randomIcon} ${prediction === "Big" ? 'text-cyan-400' : 'text-pink-400'}"></i>
+          </div>
+          <div>
+            <div class="font-semibold">Period ${periodNumber.slice(-5)}</div>
+            <div class="text-sm text-gray-300">
+              <span class="${prediction === "Big" ? 'text-cyan-300' : 'text-pink-300'} font-medium">${prediction}</span> 
+              (${chance}% confidence)
+            </div>
+          </div>
+        </div>
+      `;
+      
+      if (historyList.children.length >= 5) {
+        historyList.removeChild(historyList.lastChild);
+      }
+      historyList.prepend(historyEntry);
+    }
+
+    // Update Chart
+    function updateChart(chance) {
+      const labels = chart.data.labels;
+      const data = chart.data.datasets[0].data;
+
+      const now = new Date();
+      labels.push(`${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`);
+      data.push(chance);
+
+      if (labels.length > 8) {
+        labels.shift();
+        data.shift();
+      }
+
+      chart.update();
+    }
+
+    // Update Accuracy
+    function updateAccuracy(prediction) {
+      totalPredictions++;
+      
+      // Simulate accuracy (in real app, this would come from actual results)
+      const isAccurate = Math.random() > 0.3; // 70% accuracy simulation
+      if (isAccurate) accuracyCount++;
+      
+      const accuracyRate = totalPredictions > 0 ? Math.round((accuracyCount / totalPredictions) * 100) : 0;
+      document.getElementById("accuracyRate").innerHTML = `
+        <span class="${accuracyRate >= 70 ? 'text-green-400' : accuracyRate >= 50 ? 'text-yellow-400' : 'text-red-400'}">
+          <i class="fas fa-chart-line"></i> Accuracy: ${accuracyRate}%
+        </span>
+      `;
+    }
+
+    // Initialize everything when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      createSnowfall();
+      initChart();
+      updatePeriodAndTimer();
+      
+      // Initialize with a prediction
+      setTimeout(() => {
+        const now = new Date();
+        const totalMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+        const periodNumber = `${now.getUTCFullYear()}${(now.getUTCMonth() + 1).toString().padStart(2, '0')}${now.getUTCDate().toString().padStart(2, '0')}XMAS${(10001 + totalMinutes)}`;
+        generatePrediction(periodNumber);
+      }, 2000);
+    });
+
+    // Update timer every second
+    setInterval(updatePeriodAndTimer, 1000);
+  </script>
+
+</body>
+</html>
